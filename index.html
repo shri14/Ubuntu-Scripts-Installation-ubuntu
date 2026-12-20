@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildFest 1.0 | AWS SBG VPKBIET</title>
+<style>
+  :root{
+    --bg:#070b17; --card:rgba(255,255,255,.04); --border:rgba(255,255,255,.09);
+    --text:#e8ecf6; --muted:#8b95ad; --orange:#ff9900; --blue:#3b82f6; --green:#22c55e; --pink:#ec4899; --violet:#8b5cf6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+
+  .bg{position:fixed;inset:0;z-index:-2;overflow:hidden}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.33;animation:float 18s ease-in-out infinite}
+  .b1{width:520px;height:520px;background:var(--orange);top:-160px;left:-120px}
+  .b2{width:460px;height:460px;background:var(--blue);bottom:-160px;right:-100px;animation-delay:-6s}
+  .b3{width:360px;height:360px;background:var(--violet);top:40%;left:55%;animation-delay:-12s;opacity:.2}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,40px) scale(1.1)}66%{transform:translate(-40px,60px) scale(.95)}}
+  .grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%)}
+
+  nav{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:1rem 6vw;backdrop-filter:blur(14px);background:rgba(7,11,23,.65);border-bottom:1px solid var(--border)}
+  .logo{font-weight:850;font-size:1.15rem;letter-spacing:-.01em}
+  .logo span{color:var(--orange)}
+  .logo small{font-weight:500;color:var(--muted);font-size:.78rem;margin-left:.4rem}
+  nav ul{display:flex;gap:1.8rem;list-style:none;font-size:.92rem;color:var(--muted)}
+  nav ul a:hover{color:var(--text)}
+  .live{display:flex;align-items:center;gap:.45rem;font-size:.8rem;padding:.35rem .8rem;border:1px solid rgba(34,197,94,.4);border-radius:99px;color:var(--green);background:rgba(34,197,94,.08);white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+
+  section{padding:6rem 6vw}
+  .wrap{max-width:1150px;margin:0 auto}
+
+  .hero{min-height:90vh;display:flex;align-items:center;text-align:center;padding-top:4rem}
+  .badge{display:inline-flex;gap:.5rem;align-items:center;font-size:.82rem;padding:.4rem 1rem;border:1px solid var(--border);border-radius:99px;background:var(--card);color:var(--muted);margin-bottom:1.6rem}
+  .hero h1{font-size:clamp(3rem,9vw,6.4rem);line-height:1;font-weight:900;letter-spacing:-.045em}
+  .grad{background:linear-gradient(90deg,var(--orange),#ffcf70,var(--pink),var(--violet),var(--blue),var(--orange));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 7s linear infinite}
+  @keyframes shift{to{background-position:300% 0}}
+  .tag{font-size:clamp(1.2rem,2.6vw,1.6rem);font-weight:700;margin-top:.8rem}
+  .typed{font-family:ui-monospace,Consolas,monospace;color:var(--orange);min-height:1.6em;margin:1.2rem 0 .3rem;font-size:1rem}
+  .typed::after{content:"▋";animation:blink 1s step-end infinite;color:var(--text)}
+  @keyframes blink{50%{opacity:0}}
+  .hero p.sub{color:var(--muted);max-width:640px;margin:.4rem auto 2rem;font-size:1.05rem}
+
+  .chips{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-bottom:2.2rem}
+  .chip{display:flex;align-items:center;gap:.55rem;padding:.65rem 1.1rem;border:1px solid var(--border);border-radius:14px;background:var(--card);font-size:.93rem}
+  .chip b{font-weight:650}
+
+  .countdown{display:flex;gap:.9rem;justify-content:center;margin-bottom:2.2rem;flex-wrap:wrap}
+  .cd{min-width:92px;padding:1rem .6rem;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+  .cd b{display:block;font-size:2.2rem;font-weight:850;font-variant-numeric:tabular-nums;color:var(--orange);line-height:1.1}
+  .cd small{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.12em}
+  .cd-msg{font-size:1.2rem;font-weight:700;color:var(--green);padding:1rem 1.6rem;border:1px solid rgba(34,197,94,.4);border-radius:16px;background:rgba(34,197,94,.08)}
+
+  .btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .btn{padding:.85rem 1.7rem;border-radius:12px;font-weight:650;transition:.25s}
+  .btn.primary{background:linear-gradient(135deg,var(--orange),#ff6a00);color:#111;box-shadow:0 10px 30px -8px rgba(255,153,0,.6)}
+  .btn.primary:hover{transform:translateY(-3px);box-shadow:0 16px 40px -8px rgba(255,153,0,.8)}
+  .btn.ghost{border:1px solid var(--border);background:var(--card)}
+  .btn.ghost:hover{border-color:var(--orange)}
+
+  h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em;text-align:center}
+  .lead{color:var(--muted);text-align:center;max-width:620px;margin:.7rem auto 3rem}
+  .eyebrow{display:block;text-align:center;color:var(--orange);font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:.6rem}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
+  .card{padding:1.8rem;border:1px solid var(--border);border-radius:18px;background:var(--card);transition:.3s;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--x,50%) var(--y,50%),rgba(255,153,0,.12),transparent 40%);opacity:0;transition:.3s;pointer-events:none}
+  .card:hover::before{opacity:1}
+  .card:hover{transform:translateY(-6px);border-color:rgba(255,153,0,.35)}
+  .icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;background:rgba(255,153,0,.12);margin-bottom:1rem}
+  .card h3{font-size:1.12rem;margin-bottom:.4rem}
+  .card p{color:var(--muted);font-size:.93rem}
+
+  /* agenda timeline */
+  .timeline{max-width:820px;margin:0 auto;position:relative}
+  .timeline::before{content:"";position:absolute;left:118px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--orange),var(--violet),var(--blue))}
+  .slot{display:grid;grid-template-columns:100px 1fr;gap:2.4rem;padding:.9rem 0;position:relative}
+  .slot time{font-family:ui-monospace,Consolas,monospace;color:var(--orange);font-size:.88rem;text-align:right;padding-top:1.05rem;font-weight:600}
+  .slot::after{content:"";position:absolute;left:112px;top:1.95rem;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--orange)}
+  .slot.break::after{border-color:var(--green)}
+  .slot .box{padding:1.1rem 1.3rem;border:1px solid var(--border);border-radius:14px;background:var(--card);transition:.25s}
+  .slot .box:hover{border-color:rgba(255,153,0,.35);transform:translateX(4px)}
+  .slot h4{font-size:1.05rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .slot p{color:var(--muted);font-size:.9rem;margin-top:.2rem}
+  .pill{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .55rem;border-radius:99px;background:rgba(255,153,0,.14);color:var(--orange)}
+  .pill.g{background:rgba(34,197,94,.14);color:var(--green)}
+  .pill.b{background:rgba(59,130,246,.15);color:#7fb0ff}
+  .slot.now .box{border-color:var(--green);box-shadow:0 0 30px -10px rgba(34,197,94,.6)}
+  .slot.now::after{border-color:var(--green);background:var(--green)}
+
+  .arch{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+  .node{padding:1.3rem 1.5rem;border:1px solid var(--border);border-radius:16px;background:var(--card);text-align:center;min-width:170px}
+  .node .em{font-size:2rem}
+  .node b{display:block;margin-top:.3rem}
+  .node small{color:var(--muted);font-size:.8rem}
+  .node.s3{border-color:var(--orange);box-shadow:0 0 40px -10px rgba(255,153,0,.5)}
+  .link{width:90px;height:2px;background:linear-gradient(90deg,var(--blue),var(--orange));position:relative;overflow:hidden}
+  .link::after{content:"";position:absolute;top:-3px;left:-12px;width:12px;height:8px;border-radius:4px;background:#fff;box-shadow:0 0 12px #fff;animation:packet 1.6s linear infinite}
+  @keyframes packet{to{left:100%}}
+
+  .panel{max-width:780px;margin:0 auto;border:1px solid var(--border);border-radius:18px;background:#0b1122;overflow:hidden;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+  .bar{display:flex;gap:.45rem;padding:.8rem 1rem;border-bottom:1px solid var(--border);align-items:center}
+  .bar i{width:12px;height:12px;border-radius:50%;display:block}
+  .bar span{margin-left:.8rem;color:var(--muted);font-size:.8rem}
+  .rows{padding:1.3rem 1.4rem}
+  .row{display:flex;gap:1rem;padding:.35rem 0;opacity:0;transform:translateY(6px);transition:.4s}
+  .row.show{opacity:1;transform:none}
+  .row .k{color:var(--blue);min-width:170px}
+  .row .v{color:var(--green);word-break:break-all}
+
+  .cta{text-align:center;padding:3.5rem 2rem;border:1px solid var(--border);border-radius:24px;background:linear-gradient(135deg,rgba(255,153,0,.1),rgba(139,92,246,.1));max-width:900px;margin:0 auto}
+  .cta h2{margin-bottom:.6rem}
+  .cta p{color:var(--muted);margin-bottom:1.8rem}
+
+  footer{text-align:center;padding:3rem 6vw;color:var(--muted);border-top:1px solid var(--border);font-size:.9rem}
+  footer b{color:var(--orange)}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:.8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:860px){
+    nav ul{display:none}
+    .logo small{display:none}
+    .cards{grid-template-columns:1fr}
+    .link{width:2px;height:40px;background:linear-gradient(var(--blue),var(--orange))}
+    .link::after{display:none}
+    .arch{flex-direction:column}
+    .timeline::before{left:8px}
+    .slot{grid-template-columns:1fr;gap:.3rem;padding-left:2rem}
+    .slot time{text-align:left;padding-top:0}
+    .slot::after{left:2px;top:1.1rem}
+    .countdown{gap:.5rem}
+    .cd{min-width:66px;padding:.8rem .4rem}
+    .cd b{font-size:1.7rem}
+    .cd small{font-size:.62rem;letter-spacing:.06em}
+  }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid"></div>
+
+<nav>
+  <div class="logo">Build<span>Fest</span> 1.0<small>by AWS SBG VPKBIET</small></div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#agenda">Agenda</a></li>
+    <li><a href="#build">What you'll build</a></li>
+    <li><a href="#live">Live demo</a></li>
+  </ul>
+  <div class="live"><div class="dot"></div>LIVE on S3</div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="badge">☁️ AWS Student Builder Group &nbsp;•&nbsp; VPKBIET</div>
+    <h1><span class="grad">BuildFest 1.0</span></h1>
+    <div class="tag">Learn by building.</div>
+    <div class="typed" id="typed"></div>
+    <p class="sub">A hands-on session where you learn by building. Whether you're new to cloud and AI or already tinkering with projects, you'll leave with something you made yourself and a network of fellow builders.</p>
+
+    <div class="chips">
+      <div class="chip">📅 <b>21 December 2026</b></div>
+      <div class="chip">⏰ <b>10:00 AM – 1:00 PM</b></div>
+      <div class="chip">📍 <b>AI Centre Seminar Hall, VPKBIET</b></div>
+    </div>
+
+    <div class="countdown" id="countdown">
+      <div class="cd"><b id="d">00</b><small>Days</small></div>
+      <div class="cd"><b id="h">00</b><small>Hours</small></div>
+      <div class="cd"><b id="m">00</b><small>Minutes</small></div>
+      <div class="cd"><b id="s">00</b><small>Seconds</small></div>
+    </div>
+
+    <div class="btns">
+      <a href="#agenda" class="btn primary">See the agenda →</a>
+      <a href="#live" class="btn ghost">How is this page hosted?</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <span class="eyebrow reveal">Why come</span>
+    <h2 class="reveal">Less slides. More building.</h2>
+    <p class="lead reveal">Three hours, a real AWS account and a room full of builders.</p>
+    <div class="cards">
+      <div class="card reveal"><div class="icon">🛠️</div><h3>100% hands-on</h3><p>You won't just watch demos. You'll launch, deploy and break things on real AWS services yourself.</p></div>
+      <div class="card reveal"><div class="icon">🌱</div><h3>Beginner friendly</h3><p>New to cloud? Perfect. Every step is explained from zero, and mentors will be around to help.</p></div>
+      <div class="card reveal"><div class="icon">🎁</div><h3>Leave with a project</h3><p>Walk out with a live website and a deployed app you can show on your resume and GitHub.</p></div>
+      <div class="card reveal"><div class="icon">🤝</div><h3>Meet fellow builders</h3><p>Connect with students who are into cloud, DevOps and AI, and find your next project partner.</p></div>
+      <div class="card reveal"><div class="icon">🧠</div><h3>Cloud + AI mindset</h3><p>Understand how real apps are hosted, secured and scaled, the base for every AI product.</p></div>
+      <div class="card reveal"><div class="icon">🚀</div><h3>Start your AWS journey</h3><p>Learn the services, habits and next steps that lead to AWS certifications and cloud roles.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="agenda">
+  <div class="wrap">
+    <span class="eyebrow reveal">What to expect</span>
+    <h2 class="reveal">Suggested agenda</h2>
+    <p class="lead reveal">21 December 2026 • 10:00 AM – 1:00 PM IST. Timings may shift a little on the day.</p>
+    <div class="timeline" id="timeline">
+      <div class="slot reveal" data-start="10:00" data-end="10:15"><time>10:00</time><div class="box"><h4>Welcome & kickoff <span class="pill b">Intro</span></h4><p>Meet the AWS Student Builder Group team and see what we'll build today.</p></div></div>
+      <div class="slot reveal" data-start="10:15" data-end="10:45"><time>10:15</time><div class="box"><h4>Cloud in 30 minutes <span class="pill b">Concepts</span></h4><p>Regions, VPC, IAM and the AWS Console, explained with real examples.</p></div></div>
+      <div class="slot reveal" data-start="10:45" data-end="11:30"><time>10:45</time><div class="box"><h4>Launch a server, no SSH key <span class="pill">Hands-on 1</span></h4><p>Create an Ubuntu EC2 instance and log in securely with AWS Systems Manager (SSM).</p></div></div>
+      <div class="slot break reveal" data-start="11:30" data-end="11:45"><time>11:30</time><div class="box"><h4>Break & networking <span class="pill g">Chai</span></h4><p>Grab a chai, meet other builders, ask the mentors anything.</p></div></div>
+      <div class="slot reveal" data-start="11:45" data-end="12:20"><time>11:45</time><div class="box"><h4>Deploy a real project <span class="pill">Hands-on 2</span></h4><p>Clone a project from GitHub onto EC2 and make it live on the internet.</p></div></div>
+      <div class="slot reveal" data-start="12:20" data-end="12:50"><time>12:20</time><div class="box"><h4>Serverless website on S3 <span class="pill">Hands-on 3</span></h4><p>Host a static website with zero servers, just like this page.</p></div></div>
+      <div class="slot reveal" data-start="12:50" data-end="13:00"><time>12:50</time><div class="box"><h4>Showcase, Q&A & wrap-up <span class="pill g">Finale</span></h4><p>Share what you built, take home next steps, and clean up your resources.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <span class="eyebrow reveal">Your takeaways</span>
+    <h2 class="reveal">What you'll build</h2>
+    <p class="lead reveal">Three real things, running on AWS, made by you.</p>
+    <div class="cards">
+      <div class="card reveal"><div class="icon">🖥️</div><h3>A secure EC2 server</h3><p>Ubuntu on EC2 with an IAM role and Session Manager access, no open SSH port.</p></div>
+      <div class="card reveal"><div class="icon">🌐</div><h3>A live web app</h3><p>A project cloned from GitHub, running on your server and reachable from any phone.</p></div>
+      <div class="card reveal"><div class="icon">🪣</div><h3>A website on S3</h3><p>A static site with a custom 404 page, public read policy and zero servers.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="live">
+  <div class="wrap">
+    <span class="eyebrow reveal">Live demo</span>
+    <h2 class="reveal">This page is running on zero servers</h2>
+    <p class="lead reveal">It's just HTML, CSS and JavaScript in an Amazon S3 bucket. Here's the path your request took.</p>
+    <div class="arch reveal" style="margin-bottom:3.5rem">
+      <div class="node"><div class="em">👨‍🎓</div><b>You</b><small>Browser</small></div>
+      <div class="link"></div>
+      <div class="node"><div class="em">🌐</div><b>Website Endpoint</b><small>s3-website.ap-south-1</small></div>
+      <div class="link"></div>
+      <div class="node s3"><div class="em">🪣</div><b>S3 Bucket</b><small>index.html • error.html</small></div>
+    </div>
+    <div class="panel reveal">
+      <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~/buildfest $ inspect --request</span></div>
+      <div class="rows" id="rows"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="cta reveal">
+    <h2>See you at BuildFest 1.0 🚀</h2>
+    <p>21 December 2026 • 10:00 AM • AI Centre Seminar Hall, VPKBIET<br>Bring your laptop, your curiosity and a charged battery.</p>
+    <a href="#agenda" class="btn primary">View agenda</a>
+  </div>
+</section>
+
+<footer>
+  BuildFest 1.0 by <b>AWS SBG VPKBIET</b> &nbsp;•&nbsp; Hosted on Amazon S3 &nbsp;•&nbsp; <span id="year"></span>
+  <br><br><a href="/this-page-does-not-exist.html" style="color:var(--orange)">Try a broken link → see the custom 404</a>
+</footer>
+
+<script>
+  // typing effect
+  const lines = ["$ build --cloud --ai --together","$ aws ec2 run-instances → server launched ✅","$ aws s3 website → site live ✅","$ servers_running_this_page → 0"];
+  const el = document.getElementById("typed");
+  let li = 0, ci = 0, del = false;
+  (function type(){
+    const t = lines[li];
+    el.textContent = t.slice(0, ci);
+    if(!del && ci < t.length){ ci++; setTimeout(type, 45); }
+    else if(!del){ del = true; setTimeout(type, 1800); }
+    else if(ci > 0){ ci--; setTimeout(type, 20); }
+    else { del = false; li = (li + 1) % lines.length; setTimeout(type, 300); }
+  })();
+
+  // countdown to event (IST)
+  const START = new Date("2026-12-21T10:00:00+05:30").getTime();
+  const END   = new Date("2026-12-21T13:00:00+05:30").getTime();
+  const cd = document.getElementById("countdown");
+  const pad = n => String(n).padStart(2, "0");
+  function tick(){
+    const now = Date.now();
+    if(now >= END){ cd.innerHTML = '<div class="cd-msg">🎉 BuildFest 1.0 is done. Thanks for building with us!</div>'; return; }
+    if(now >= START){ cd.innerHTML = '<div class="cd-msg">🟢 BuildFest 1.0 is happening right now!</div>'; markNow(); return; }
+    let s = Math.floor((START - now) / 1000);
+    document.getElementById("d").textContent = pad(Math.floor(s / 86400)); s %= 86400;
+    document.getElementById("h").textContent = pad(Math.floor(s / 3600));  s %= 3600;
+    document.getElementById("m").textContent = pad(Math.floor(s / 60));
+    document.getElementById("s").textContent = pad(s % 60);
+    setTimeout(tick, 1000);
+  }
+  // highlight the current agenda slot during the event
+  function markNow(){
+    const now = Date.now();
+    document.querySelectorAll(".slot").forEach(sl => {
+      const st = new Date("2026-12-21T" + sl.dataset.start + ":00+05:30").getTime();
+      const en = new Date("2026-12-21T" + sl.dataset.end + ":00+05:30").getTime();
+      sl.classList.toggle("now", now >= st && now < en);
+    });
+    if(now < END) setTimeout(markNow, 30000);
+  }
+  tick();
+
+  // scroll reveal
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    e.target.classList.add("in");
+    io.unobserve(e.target);
+  }), {threshold:.15});
+  document.querySelectorAll(".reveal").forEach(r => io.observe(r));
+
+  // spotlight on cards
+  document.querySelectorAll(".card").forEach(c => c.addEventListener("mousemove", e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--x", (e.clientX - r.left) + "px");
+    c.style.setProperty("--y", (e.clientY - r.top) + "px");
+  }));
+
+  // live info panel
+  const host = location.hostname || "local file";
+  const m = host.match(/^(.+)\.s3-website[.-]([a-z0-9-]+)\.amazonaws\.com$/);
+  const nav = performance.getEntriesByType("navigation")[0];
+  const loadMs = nav ? Math.round(nav.duration || (nav.loadEventEnd - nav.startTime)) : null;
+  const ua = navigator.userAgent;
+  const browser = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Other";
+  const data = [
+    ["event", "BuildFest 1.0 • AWS SBG VPKBIET"],
+    ["hosted_on", m ? "Amazon S3 static website ✅" : "Not an S3 endpoint (preview)"],
+    ["bucket", m ? m[1] : "n/a"],
+    ["region", m ? m[2] : "n/a"],
+    ["full_host", host],
+    ["protocol", location.protocol.replace(":", "")],
+    ["page_load_time", loadMs ? loadMs + " ms" : "measuring..."],
+    ["your_browser", browser],
+    ["visited_at", new Date().toLocaleString("en-IN")],
+    ["servers_used", "0 😎"]
+  ];
+  const rows = document.getElementById("rows");
+  data.forEach(([k, v]) => {
+    const d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = '<span class="k"></span><span class="v"></span>';
+    d.children[0].textContent = k;
+    d.children[1].textContent = v;
+    rows.appendChild(d);
+  });
+  const pio = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    [...rows.children].forEach((r, i) => setTimeout(() => r.classList.add("show"), i * 140));
+    pio.disconnect();
+  }), {threshold:.3});
+  pio.observe(rows);
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
